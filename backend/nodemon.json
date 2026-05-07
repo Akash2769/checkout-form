@@ -1,0 +1,5 @@
+{
+  "ignore": ["tokens.json","settings.json","*.json"],
+  "watch": ["*.js","routes/*.js"],
+  "ext": "js"
+}

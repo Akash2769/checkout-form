@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>NaaptolCOD — Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brand:#e65c00;--brand-d:#b34500;--brand-l:#fff3ed;
+  --green:#16a34a;--red:#dc2626;
+  --bg:#f4f5f7;--white:#fff;
+  --text:#111827;--muted:#6b7280;--border:#e5e7eb;
+  --radius:12px;--shadow:0 2px 16px rgba(0,0,0,.08);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);min-height:100vh;padding:24px 16px;}
+.wrap{max-width:680px;margin:0 auto;}
+
+/* Header */
+.header{background:linear-gradient(135deg,#b34500,#e65c00,#ff8533);border-radius:var(--radius);padding:22px 24px;color:#fff;margin-bottom:20px;display:flex;align-items:center;gap:14px;}
+.header-icon{font-size:38px;}
+.header h1{font-size:20px;font-weight:800;letter-spacing:-.3px;}
+.header p{font-size:12px;opacity:.85;margin-top:3px;}
+
+/* Cards */
+.card{background:var(--white);border-radius:var(--radius);padding:20px;margin-bottom:14px;box-shadow:var(--shadow);border:1px solid var(--border);}
+.card-hd{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;}
+
+/* Shop row */
+.shop-row{display:flex;gap:8px;margin-bottom:0;}
+.shop-row input{flex:1;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;outline:none;transition:border-color .2s;}
+.shop-row input:focus{border-color:var(--brand);}
+.shop-row button{padding:9px 18px;background:var(--brand);color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px;transition:opacity .15s;}
+.shop-row button:hover{opacity:.88;}
+
+/* Toggle */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;}
+.toggle-info h3{font-size:15px;font-weight:600;color:var(--text);}
+.toggle-info p{font-size:12px;color:var(--muted);margin-top:2px;}
+.sw{position:relative;width:52px;height:28px;flex-shrink:0;}
+.sw input{opacity:0;width:0;height:0;}
+.sw-track{position:absolute;inset:0;background:#d1d5db;border-radius:28px;cursor:pointer;transition:.25s;}
+.sw-track:before{content:'';position:absolute;width:20px;height:20px;left:4px;top:4px;background:#fff;border-radius:50%;transition:.25s;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+.sw input:checked+.sw-track{background:var(--brand);}
+.sw input:checked+.sw-track:before{transform:translateX(24px);}
+.status-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;margin-top:12px;}
+.status-badge.on{background:#dcfce7;color:#16a34a;}
+.status-badge.off{background:#fee2e2;color:#dc2626;}
+
+/* Form groups */
+.fg{margin-bottom:14px;}
+.fg:last-child{margin-bottom:0;}
+.fg label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;}
+.fg input[type=text],.fg input[type=number],.fg select{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;outline:none;transition:border-color .2s;background:#fff;}
+.fg input:focus,.fg select:focus{border-color:var(--brand);}
+.fg .hint{font-size:11px;color:var(--muted);margin-top:4px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+/* Color row */
+.color-row{display:flex;align-items:center;gap:10px;}
+.color-row input[type=color]{width:42px;height:40px;border:none;border-radius:8px;cursor:pointer;padding:2px;background:var(--bg);flex-shrink:0;}
+.color-row input[type=text]{flex:1;}
+
+/* Preview */
+.preview-wrap{margin-top:14px;}
+.preview-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+#preview-btn{width:100%;padding:14px;border:none;cursor:default;font-size:15px;font-weight:700;}
+
+/* Tabs */
+.tabs{display:flex;gap:2px;margin-bottom:16px;background:var(--bg);padding:3px;border-radius:9px;}
+.tab{flex:1;padding:7px;text-align:center;font-size:12px;font-weight:600;color:var(--muted);border-radius:7px;cursor:pointer;transition:all .18s;}
+.tab.active{background:#fff;color:var(--brand);box-shadow:0 1px 4px rgba(0,0,0,.1);}
+
+/* Tab panels */
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* Save btn */
+.save-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--brand-d),var(--brand));color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .15s,transform .12s;margin-top:6px;}
+.save-btn:hover{opacity:.92;transform:translateY(-1px);}
+.save-btn:disabled{opacity:.55;cursor:not-allowed;transform:none;}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#1f2937;color:#fff;padding:11px 22px;border-radius:10px;font-size:13px;font-weight:500;transition:transform .3s ease;z-index:9999;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.ok{background:var(--green);}
+.toast.err{background:var(--red);}
+
+/* Stats section */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:0;}
+.stat-card{background:var(--bg);border-radius:10px;padding:14px;text-align:center;border:1px solid var(--border);}
+.stat-val{font-size:22px;font-weight:800;color:var(--text);}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* Range input */
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;background:var(--border);border-radius:2px;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--brand);cursor:pointer;}
+.range-row{display:flex;align-items:center;gap:12px;}
+.range-row input[type=range]{flex:1;}
+.range-val{font-size:13px;font-weight:600;color:var(--brand);min-width:32px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- Header -->
+<div class="header">
+  <div class="header-icon">🛒</div>
+  <div>
+    <h1>NaaptolCOD Admin</h1>
+    <p>Full-featured COD checkout — matching Releasit functionality</p>
+  </div>
+</div>
+
+<!-- Shop selector -->
+<div class="card">
+  <div class="card-hd">📦 Store</div>
+  <div class="shop-row">
+    <input type="text" id="shop-input" placeholder="yourstore.myshopify.com"/>
+    <button onclick="loadSettings()">Load</button>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="card" style="padding-bottom:0">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('general')">⚙️ General</div>
+    <div class="tab" onclick="switchTab('button')">🎨 Button</div>
+    <div class="tab" onclick="switchTab('popup')">💬 Popup</div>
+    <div class="tab" onclick="switchTab('advanced')">🔧 Advanced</div>
+  </div>
+
+  <!-- GENERAL TAB -->
+  <div class="tab-panel active" id="tab-general">
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <h3>COD Checkout</h3>
+        <p>Enable to show COD button and hide Shopify default buttons</p>
+      </div>
+      <label class="sw">
+        <input type="checkbox" id="enabled-toggle" checked onchange="updateToggleUI()"/>
+        <span class="sw-track"></span>
+      </label>
+    </div>
+    <div id="status-badge" class="status-badge on">✅ COD Active — Native buttons hidden</div>
+
+    <div style="margin-top:18px">
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <h3>Show Product Image</h3>
+          <p>Display product image inside popup</p>
+        </div>
+        <label class="sw"><input type="checkbox" id="showProductImage" checked/><span class="sw-track"></span></label>
+      </div>
+      <div class="toggle-row" style="margin-top:10px">
+        <div class="toggle-info">
+          <h3>Quantity Selector</h3>
+          <p>Allow customer to change quantity</p>
+        </div>
+        <label class="sw"><input type="checkbox" id="showQuantitySelector" checked/><span class="sw-track"></span></label>
+      </div>
+      <div class="toggle-row" style="margin-top:10px">
+        <div class="toggle-info">
+          <h3>Trust Badges</h3>
+          <p>Show "Secure", "Free Delivery", "COD Available" badges</p>
+        </div>
+        <label class="sw"><input type="checkbox" id="showTrustBadges" checked/><span class="sw-track"></span></label>
+      </div>
+      <div class="toggle-row" style="margin-top:10px">
+        <div class="toggle-info">
+          <h3>Show Savings</h3>
+          <p>Display discount % and compare-at price</p>
+        </div>
+        <label class="sw"><input type="checkbox" id="showSavings" checked/><span class="sw-track"></span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUTTON TAB -->
+  <div class="tab-panel" id="tab-button">
+    <div class="fg">
+      <label>Button Text</label>
+      <input type="text" id="btnText" value="⚡ Buy Now — Cash on Delivery" oninput="updatePreview()"/>
+    </div>
+    <div class="two-col">
+      <div class="fg">
+        <label>Background Color</label>
+        <div class="color-row">
+          <input type="color" id="btnColorPicker" value="#e65c00" oninput="syncColor('btnColorPicker','btnColorText');updatePreview()"/>
+          <input type="text"  id="btnColorText"  value="#e65c00" oninput="syncColor('btnColorText','btnColorPicker');updatePreview()"/>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Text Color</label>
+        <div class="color-row">
+          <input type="color" id="btnTextColorPicker" value="#ffffff" oninput="syncColor('btnTextColorPicker','btnTextColorText');updatePreview()"/>
+          <input type="text"  id="btnTextColorText"  value="#ffffff" oninput="syncColor('btnTextColorText','btnTextColorPicker');updatePreview()"/>
+        </div>
+      </div>
+    </div>
+    <div class="fg">
+      <label>Border Radius (px)</label>
+      <div class="range-row">
+        <input type="range" id="btnBorderRadius" min="0" max="40" value="8" oninput="document.getElementById('radiusVal').textContent=this.value+'px';updatePreview()"/>
+        <span class="range-val" id="radiusVal">8px</span>
+      </div>
+    </div>
+    <div class="fg">
+      <label>Button Size</label>
+      <select id="btnSize" onchange="updatePreview()">
+        <option value="small">Small</option>
+        <option value="medium">Medium</option>
+        <option value="large" selected>Large</option>
+      </select>
+    </div>
+    <div class="preview-wrap">
+      <div class="preview-label">Live Preview</div>
+      <button id="preview-btn" style="background:#e65c00;color:#fff;border-radius:8px;">⚡ Buy Now — Cash on Delivery</button>
+    </div>
+  </div>
+
+  <!-- POPUP TAB -->
+  <div class="tab-panel" id="tab-popup">
+    <div class="fg">
+      <label>Popup Title</label>
+      <input type="text" id="popupTitle" value="Complete Your Order"/>
+    </div>
+    <div class="fg">
+      <label>Popup Subtitle</label>
+      <input type="text" id="popupSubtitle" value="Pay when you receive. No card needed."/>
+    </div>
+    <div class="fg">
+      <label>Thank You Message</label>
+      <input type="text" id="thankYouMessage" value="Your order is confirmed! Our team will call you shortly."/>
+      <div class="hint">Use {phone} and {order} as placeholders</div>
+    </div>
+    <div class="fg">
+      <label>Auto-Close Delay (ms)</label>
+      <input type="number" id="autoCloseDelay" value="6000" min="0" step="500"/>
+      <div class="hint">Set 0 to disable auto-close after success</div>
+    </div>
+    <div class="fg">
+      <label>Default Note to Seller</label>
+      <input type="text" id="noteToSeller" placeholder="E.g. Please call before delivery"/>
+    </div>
+    <div class="fg">
+      <label>Country Code</label>
+      <select id="country">
+        <option value="IN" selected>India (IN)</option>
+        <option value="PK">Pakistan (PK)</option>
+        <option value="BD">Bangladesh (BD)</option>
+        <option value="LK">Sri Lanka (LK)</option>
+        <option value="NP">Nepal (NP)</option>
+        <option value="AE">UAE (AE)</option>
+        <option value="SA">Saudi Arabia (SA)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ADVANCED TAB -->
+  <div class="tab-panel" id="tab-advanced">
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <h3>Hide Native Buttons</h3>
+        <p>Hide Shopify's "Add to Cart" button</p>
+      </div>
+      <label class="sw"><input type="checkbox" id="hideNativeButtons" checked/><span class="sw-track"></span></label>
+    </div>
+    <div class="toggle-row" style="margin-top:10px">
+      <div class="toggle-info">
+        <h3>Hide Dynamic Checkout</h3>
+        <p>Hide "Buy it now" / Apple Pay / Google Pay buttons</p>
+      </div>
+      <label class="sw"><input type="checkbox" id="hideDynamicCheckout" checked/><span class="sw-track"></span></label>
+    </div>
+    <div class="toggle-row" style="margin-top:10px">
+      <div class="toggle-info">
+        <h3>Phone Validation</h3>
+        <p>Validate phone number format before submitting</p>
+      </div>
+      <label class="sw"><input type="checkbox" id="phoneValidation" checked/><span class="sw-track"></span></label>
+    </div>
+    <div class="toggle-row" style="margin-top:10px">
+      <div class="toggle-info">
+        <h3>Require Address</h3>
+        <p>Make shipping address fields mandatory</p>
+      </div>
+      <label class="sw"><input type="checkbox" id="requireAddress" checked/><span class="sw-track"></span></label>
+    </div>
+    <div style="margin-top:20px;padding:14px;background:#f9fafb;border-radius:10px;border:1px solid var(--border)">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:10px">DEBUG TOOLS</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button onclick="resetScripts()" style="padding:7px 14px;font-size:12px;font-weight:600;background:#fff;border:1px solid var(--border);border-radius:7px;cursor:pointer;">🔄 Reset Script Tags</button>
+        <button onclick="checkStatus()" style="padding:7px 14px;font-size:12px;font-weight:600;background:#fff;border:1px solid var(--border);border-radius:7px;cursor:pointer;">📡 Check Status</button>
+      </div>
+      <div id="debug-out" style="margin-top:10px;font-size:12px;color:var(--muted);font-family:monospace;white-space:pre-wrap;display:none"></div>
+    </div>
+  </div>
+
+  <div style="padding:0 0 20px">
+    <button class="save-btn" id="save-btn" onclick="saveSettings()">💾 Save Settings</button>
+  </div>
+</div>
+
+</div><!-- /.wrap -->
+<div class="toast" id="toast"></div>
+
+<script>
+const HOST = window.location.origin;
+
+function getShop(){return document.getElementById('shop-input').value.trim();}
+
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    const names=['general','button','popup','advanced'];
+    t.classList.toggle('active', names[i]===name);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+async function loadSettings(){
+  const shop=getShop();
+  if(!shop)return toast('Enter a shop domain','err');
+  try{
+    const r=await fetch(`${HOST}/api/settings?shop=${shop}`);
+    const s=await r.json();
+    const set=(id,val)=>{const el=document.getElementById(id);if(el){if(el.type==='checkbox')el.checked=val!==false;else el.value=val||el.value;}};
+    set('enabled-toggle',s.enabled);
+    set('btnText',s.btnText);
+    set('btnColorText',s.btnColor);set('btnColorPicker',s.btnColor);
+    set('btnTextColorText',s.btnTextColor);set('btnTextColorPicker',s.btnTextColor);
+    set('btnBorderRadius',s.btnBorderRadius||'8');
+    document.getElementById('radiusVal').textContent=(s.btnBorderRadius||'8')+'px';
+    set('btnSize',s.btnSize);
+    set('popupTitle',s.popupTitle);set('popupSubtitle',s.popupSubtitle);
+    set('thankYouMessage',s.thankYouMessage);
+    set('autoCloseDelay',s.autoCloseDelay);
+    set('noteToSeller',s.noteToSeller);
+    set('country',s.country||'IN');
+    set('showProductImage',s.showProductImage);
+    set('showQuantitySelector',s.showQuantitySelector);
+    set('showTrustBadges',s.showTrustBadges);
+    set('showSavings',s.showSavings);
+    set('hideNativeButtons',s.hideNativeButtons);
+    set('hideDynamicCheckout',s.hideDynamicCheckout);
+    set('phoneValidation',s.phoneValidation);
+    set('requireAddress',s.requireAddress);
+    updateToggleUI();updatePreview();
+    toast('✅ Settings loaded!','ok');
+  }catch(e){toast('Failed to load settings','err');}
+}
+
+async function saveSettings(){
+  const shop=getShop();
+  if(!shop)return toast('Enter a shop domain','err');
+  const btn=document.getElementById('save-btn');
+  btn.disabled=true;btn.textContent='⏳ Saving…';
+  const chk=id=>document.getElementById(id)?.checked;
+  const val=id=>document.getElementById(id)?.value;
+  const settings={
+    shop,
+    enabled:chk('enabled-toggle'),
+    btnText:val('btnText'),btnColor:val('btnColorText'),btnTextColor:val('btnTextColorText'),
+    btnBorderRadius:val('btnBorderRadius'),btnSize:val('btnSize'),
+    popupTitle:val('popupTitle'),popupSubtitle:val('popupSubtitle'),
+    thankYouMessage:val('thankYouMessage'),
+    autoCloseDelay:parseInt(val('autoCloseDelay'))||6000,
+    noteToSeller:val('noteToSeller'),country:val('country'),
+    showProductImage:chk('showProductImage'),showQuantitySelector:chk('showQuantitySelector'),
+    showTrustBadges:chk('showTrustBadges'),showSavings:chk('showSavings'),
+    hideNativeButtons:chk('hideNativeButtons'),hideDynamicCheckout:chk('hideDynamicCheckout'),
+    phoneValidation:chk('phoneValidation'),requireAddress:chk('requireAddress'),
+  };
+  try{
+    const r=await fetch(`${HOST}/api/settings`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(settings)});
+    const d=await r.json();
+    toast(d.success?'✅ Saved!':'Save failed','ok');
+  }catch(e){toast('Error saving','err');}
+  btn.disabled=false;btn.textContent='💾 Save Settings';
+}
+
+function updateToggleUI(){
+  const on=document.getElementById('enabled-toggle').checked;
+  const b=document.getElementById('status-badge');
+  b.className='status-badge '+(on?'on':'off');
+  b.textContent=on?'✅ COD Active — Native buttons hidden':'🔴 COD Disabled — Shopify buttons showing';
+}
+
+function syncColor(fromId,toId){document.getElementById(toId).value=document.getElementById(fromId).value;}
+
+function updatePreview(){
+  const btn=document.getElementById('preview-btn');
+  btn.textContent=document.getElementById('btnText').value;
+  btn.style.background=document.getElementById('btnColorText').value;
+  btn.style.color=document.getElementById('btnTextColorText').value;
+  btn.style.borderRadius=document.getElementById('btnBorderRadius').value+'px';
+  const sizes={small:'10px 16px',medium:'13px',large:'15px'};
+  btn.style.padding=sizes[document.getElementById('btnSize').value]||sizes.large;
+}
+
+async function resetScripts(){
+  const shop=getShop();if(!shop)return toast('Enter shop','err');
+  try{const r=await fetch(`${HOST}/auth/reset-scripts?shop=${shop}`);const d=await r.json();showDebug(JSON.stringify(d,null,2));}
+  catch(e){showDebug('Error: '+e.message);}
+}
+async function checkStatus(){
+  try{const r=await fetch(`${HOST}/auth/status`);const d=await r.json();showDebug(JSON.stringify(d,null,2));}
+  catch(e){showDebug('Error: '+e.message);}
+}
+function showDebug(txt){const el=document.getElementById('debug-out');el.style.display='block';el.textContent=txt;}
+
+function toast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className=`toast ${type} show`;
+  setTimeout(()=>t.className=`toast ${type}`,3000);
+}
+
+loadSettings();
+</script>
+</body>
+</html>
